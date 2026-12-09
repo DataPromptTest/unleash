@@ -8,6 +8,15 @@ import svgr from 'vite-plugin-svgr';
 import envCompatible from 'vite-plugin-env-compatible';
 import babel from '@rolldown/plugin-babel';
 
+// Kept in sync with GOOGLE_FONT_LINKS in src/lib/util/rewriteHTML.ts. The dev
+// server always uses Google Fonts, as the self-hosted option is a server setting.
+const GOOGLE_FONT_LINKS = [
+    '<link rel="preconnect" href="https://fonts.googleapis.com" />',
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />',
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sen:wght@400;500;600;700;800&display=swap" />',
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />',
+].join('\n        ');
+
 const UNLEASH_API = process.env.UNLEASH_API || 'http://localhost:4242';
 const UNLEASH_BASE_PATH = process.env.UNLEASH_BASE_PATH || '/';
 const UNLEASH_FRONTEND_TOKEN = process.env.UNLEASH_FRONTEND_TOKEN || '';
@@ -124,6 +133,7 @@ export default defineConfig(({ mode }) => {
                     apply: 'serve',
                     transformIndexHtml(html) {
                         return html
+                            .replace('::fontLinks::', () => GOOGLE_FONT_LINKS)
                             .replace(
                                 /::unleashToken::/gi,
                                 UNLEASH_FRONTEND_TOKEN,
