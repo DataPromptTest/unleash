@@ -122,6 +122,7 @@ export interface IServerOption {
     enableStoriesPage: boolean;
     enableEmailPreview: boolean;
     enableRequestLogger: boolean;
+    selfHostedFonts: boolean;
     gracefulShutdownEnable: boolean;
     gracefulShutdownTimeout: number;
     secret: string;
