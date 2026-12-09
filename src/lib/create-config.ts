@@ -369,6 +369,7 @@ const defaultServerOption: IServerOption = {
     enableEmailPreview: ['development', 'test'].includes(
         process.env.NODE_ENV ?? '',
     ),
+    selfHostedFonts: parseEnvVarBoolean(process.env.SELF_HOSTED_FONTS, false),
     disableCompression: parseEnvVarBoolean(
         process.env.SERVER_DISABLE_COMPRESSION,
         false,
