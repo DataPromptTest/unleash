@@ -17,6 +17,15 @@ if (!UNLEASH_BASE_PATH.startsWith('/') || !UNLEASH_BASE_PATH.endsWith('/')) {
     process.exit(1);
 }
 
+// The server picks the font links from the selfHostedFonts option; the dev
+// server always uses Google Fonts.
+const GOOGLE_FONT_LINKS = [
+    '<link rel="preconnect" href="https://fonts.googleapis.com" />',
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />',
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sen:wght@400;500;600;700;800&display=swap" />',
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />',
+].join('\n        ');
+
 const vitestConfig = vitestDefineConfig({
     test: {
         globals: true,
@@ -128,6 +137,7 @@ export default defineConfig(({ mode }) => {
                                 /::unleashToken::/gi,
                                 UNLEASH_FRONTEND_TOKEN,
                             )
+                            .replace('::fontLinks::', () => GOOGLE_FONT_LINKS)
                             .replace('::baseUriPath::', '');
                     },
                 },

@@ -62,3 +62,110 @@ test('rewriteHTML sets favicon path to root', () => {
         true,
     );
 });
+
+describe('rewriteHTML font links', () => {
+    const fontInput = [
+        '<head>',
+        '    ::fontLinks::',
+        '    <script type="module" src="/static/index.js"></script>',
+        '</head>',
+    ].join('\n');
+
+    const googleLinks = [
+        '<link rel="preconnect" href="https://fonts.googleapis.com" />',
+        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />',
+        'href="https://fonts.googleapis.com/css2?family=Sen:wght@400;500;600;700;800&display=swap"',
+        'href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"',
+    ];
+
+    test('uses Google Fonts links by default', () => {
+        const result = rewriteHTML(fontInput, '');
+        for (const link of googleLinks) {
+            expect(result).toContain(link);
+        }
+        expect(result).not.toContain('/fonts/');
+        expect(result).not.toContain('::fontLinks::');
+    });
+
+    test('uses Google Fonts links when selfHostedFonts is false', () => {
+        const result = rewriteHTML(
+            fontInput,
+            '/unleash',
+            undefined,
+            undefined,
+            undefined,
+            false,
+        );
+        for (const link of googleLinks) {
+            expect(result).toContain(link);
+        }
+        expect(result).not.toContain('/unleash/fonts/');
+    });
+
+    test('keeps Google Fonts links with cdnPrefix when selfHostedFonts is off', () => {
+        const result = rewriteHTML(
+            fontInput,
+            '',
+            'https://cdn.getunleash.io/v4.1.0',
+        );
+        for (const link of googleLinks) {
+            expect(result).toContain(link);
+        }
+        expect(result).not.toContain('/fonts/');
+        expect(result).not.toContain('::fontLinks::');
+    });
+
+    test('uses self-hosted links only when selfHostedFonts is on', () => {
+        const result = rewriteHTML(
+            fontInput,
+            '',
+            undefined,
+            undefined,
+            undefined,
+            true,
+        );
+        expect(result).toContain(
+            '<link rel="stylesheet" href="/fonts/sen/v1/sen.css" />',
+        );
+        expect(result).toContain(
+            '<link rel="stylesheet" href="/fonts/material-symbols-outlined/v1/material-symbols-outlined.css" />',
+        );
+        expect(result).not.toContain('googleapis');
+        expect(result).not.toContain('gstatic');
+        expect(result).not.toContain('preconnect');
+        expect(result).not.toContain('::fontLinks::');
+    });
+
+    test('applies baseUriPath to self-hosted links', () => {
+        const result = rewriteHTML(
+            fontInput,
+            '/unleash',
+            undefined,
+            undefined,
+            undefined,
+            true,
+        );
+        expect(result).toContain(
+            '<link rel="stylesheet" href="/unleash/fonts/sen/v1/sen.css" />',
+        );
+        expect(result).toContain(
+            '<link rel="stylesheet" href="/unleash/fonts/material-symbols-outlined/v1/material-symbols-outlined.css" />',
+        );
+        expect(result).not.toContain('googleapis');
+        expect(result).not.toContain('gstatic');
+        expect(result).toContain('/unleash/static/index.js');
+    });
+
+    test('self-hosted links use baseUriPath, not cdnPrefix', () => {
+        const result = rewriteHTML(
+            fontInput,
+            '/unleash',
+            'https://cdn.getunleash.io/v4.1.0',
+            undefined,
+            undefined,
+            true,
+        );
+        expect(result).toContain('href="/unleash/fonts/sen/v1/sen.css"');
+        expect(result).not.toContain('cdn.getunleash.io/v4.1.0/fonts');
+    });
+});
