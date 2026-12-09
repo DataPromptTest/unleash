@@ -390,6 +390,44 @@ test('Supports multiple domains comma separated in environment variables', () =>
     ]);
 });
 
+describe('selfHostedFonts server option', () => {
+    const originalSelfHostedFonts = process.env.SELF_HOSTED_FONTS;
+
+    beforeEach(() => {
+        delete process.env.SELF_HOSTED_FONTS;
+    });
+
+    afterEach(() => {
+        if (originalSelfHostedFonts === undefined) {
+            delete process.env.SELF_HOSTED_FONTS;
+        } else {
+            process.env.SELF_HOSTED_FONTS = originalSelfHostedFonts;
+        }
+    });
+
+    test('is false by default', () => {
+        const config = createConfig({});
+        expect(config.server.selfHostedFonts).toBe(false);
+    });
+
+    test('is true when SELF_HOSTED_FONTS=true', () => {
+        process.env.SELF_HOSTED_FONTS = 'true';
+        const config = createConfig({});
+        expect(config.server.selfHostedFonts).toBe(true);
+    });
+
+    test('can be set from the server options', () => {
+        const config = createConfig({ server: { selfHostedFonts: true } });
+        expect(config.server.selfHostedFonts).toBe(true);
+    });
+
+    test('server option overrides the environment variable', () => {
+        process.env.SELF_HOSTED_FONTS = 'true';
+        const config = createConfig({ server: { selfHostedFonts: false } });
+        expect(config.server.selfHostedFonts).toBe(false);
+    });
+});
+
 test('Should enable client feature caching with .6 seconds max age by default', () => {
     const config = createConfig({});
     expect(config.clientFeatureCaching.enabled).toBe(true);
