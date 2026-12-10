@@ -381,6 +381,7 @@ const defaultServerOption: IServerOption = {
         process.env.REQUEST_LOGGER_ENABLE,
         false,
     ),
+    selfHostedFonts: parseEnvVarBoolean(process.env.SELF_HOSTED_FONTS, false),
     gracefulShutdownEnable: parseEnvVarBoolean(
         process.env.GRACEFUL_SHUTDOWN_ENABLE,
         true,

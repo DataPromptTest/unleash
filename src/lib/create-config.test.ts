@@ -736,3 +736,48 @@ test('external prometheus response limit stays at the default when the configure
         500_000,
     );
 });
+
+describe('selfHostedFonts', () => {
+    let originalSelfHostedFonts: string | undefined;
+
+    beforeEach(() => {
+        originalSelfHostedFonts = process.env.SELF_HOSTED_FONTS;
+        delete process.env.SELF_HOSTED_FONTS;
+    });
+
+    afterEach(() => {
+        if (originalSelfHostedFonts === undefined) {
+            delete process.env.SELF_HOSTED_FONTS;
+        } else {
+            process.env.SELF_HOSTED_FONTS = originalSelfHostedFonts;
+        }
+    });
+
+    test('is off by default', () => {
+        const config = createConfig({});
+
+        expect(config.server.selfHostedFonts).toBe(false);
+    });
+
+    test('is on when SELF_HOSTED_FONTS is true', () => {
+        process.env.SELF_HOSTED_FONTS = 'true';
+
+        const config = createConfig({});
+
+        expect(config.server.selfHostedFonts).toBe(true);
+    });
+
+    test('respects the server option when the env var is not set', () => {
+        const config = createConfig({ server: { selfHostedFonts: true } });
+
+        expect(config.server.selfHostedFonts).toBe(true);
+    });
+
+    test('lets the server option override the env var', () => {
+        process.env.SELF_HOSTED_FONTS = 'true';
+
+        const config = createConfig({ server: { selfHostedFonts: false } });
+
+        expect(config.server.selfHostedFonts).toBe(false);
+    });
+});
