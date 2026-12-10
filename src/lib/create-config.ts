@@ -394,6 +394,7 @@ const defaultServerOption: IServerOption = {
         process.env.ENABLE_SCHEDULED_CREATED_BY_MIGRATION,
         false,
     ),
+    selfHostedFonts: parseEnvVarBoolean(process.env.SELF_HOSTED_FONTS, false),
 };
 
 const defaultVersionOption: IVersionOption = {
