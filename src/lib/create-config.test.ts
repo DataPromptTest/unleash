@@ -8,7 +8,41 @@ beforeEach(() => {
     delete process.env.INIT_CLIENT_API_TOKENS;
     delete process.env.ENABLED_ENVIRONMENTS;
     delete process.env.EXTERNAL_PROMETHEUS_IMPACT_METRICS_RESPONSE_BYTES_LIMIT;
+    delete process.env.SELF_HOSTED_FONTS;
 });
+
+afterEach(() => {
+    delete process.env.SELF_HOSTED_FONTS;
+});
+
+test('selfHostedFonts is false by default', () => {
+    const config = createConfig({});
+
+    expect(config.server.selfHostedFonts).toBe(false);
+});
+
+test('selfHostedFonts is true when SELF_HOSTED_FONTS=true', () => {
+    process.env.SELF_HOSTED_FONTS = 'true';
+
+    const config = createConfig({});
+
+    expect(config.server.selfHostedFonts).toBe(true);
+});
+
+test('selfHostedFonts can be set with the server option', () => {
+    const config = createConfig({ server: { selfHostedFonts: true } });
+
+    expect(config.server.selfHostedFonts).toBe(true);
+});
+
+test('selfHostedFonts server option overrides SELF_HOSTED_FONTS', () => {
+    process.env.SELF_HOSTED_FONTS = 'true';
+
+    const config = createConfig({ server: { selfHostedFonts: false } });
+
+    expect(config.server.selfHostedFonts).toBe(false);
+});
+
 test('should create default config', async () => {
     const config = createConfig({
         db: {
