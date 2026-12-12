@@ -27,7 +27,6 @@ import { sessionContextMiddleware } from './middleware/session-context.js';
 import { sessionTimeoutMiddleware } from './middleware/session-timeout-middleware.js';
 
 import { loadIndexHTML, findPublicFolder } from './util/index.js';
-import { warnAboutMissingSelfHostedFonts } from './util/self-hosted-fonts.js';
 import patMiddleware from './middleware/pat-middleware.js';
 import type { Knex } from 'knex';
 import maintenanceMiddleware from './features/maintenance/maintenance-middleware.js';
@@ -145,7 +144,6 @@ export default async function getApp(
     // served with express.static defaults (no immutable, no long max-age).
     const selfHostedFontsPath = config.server.selfHostedFontsPath;
     if (selfHostedFontsPath) {
-        warnAboutMissingSelfHostedFonts(selfHostedFontsPath, logger);
         app.use(
             `${baseUriPath}/fonts`,
             express.static(selfHostedFontsPath, { index: false }),
